@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://armestlinks.com.ar/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://armestlinks.com.ar/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://armestlinks.com.ar/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://armestlinks.com.ar/"/>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
 </urlset>

@@ -2,6 +2,12 @@
   const root = document.documentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Storage can throw (e.g. cookies/site data blocked): fail silently
+  const store = {
+    get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
+    set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* not saved */ } }
+  };
+
   /* ---------- Translations ---------- */
   const i18n = {
     en: {
@@ -22,7 +28,8 @@
       notFound: 'No such file or directory',
       notFoundText: "The page you're looking for doesn't exist or was moved.",
       goHome: 'Back to home',
-      langLabel: 'Cambiar a español',
+      description: 'Juan Pablo Armesto — IT Infra Engineer. Cloud, DevOps, finance and blockchain. Google Cloud certified.',
+      langLabel: 'EN / ES — Cambiar a español',
       toLight: 'Switch to light mode',
       toDark: 'Switch to dark mode'
     },
@@ -44,7 +51,8 @@
       notFound: 'No existe el archivo o directorio',
       notFoundText: 'La página que buscás no existe o se movió.',
       goHome: 'Volver al inicio',
-      langLabel: 'Switch to English',
+      description: 'Juan Pablo Armesto — IT Infra Engineer. Cloud, DevOps, finanzas y blockchain. Certificado en Google Cloud.',
+      langLabel: 'EN / ES — Switch to English',
       toLight: 'Cambiar a modo claro',
       toDark: 'Cambiar a modo oscuro'
     }
@@ -64,13 +72,15 @@
       const key = el.getAttribute('data-i18n');
       if (t[key]) el.textContent = t[key];
     });
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc && !document.body.classList.contains('page-404')) desc.setAttribute('content', t.description);
     langBtn.setAttribute('aria-label', t.langLabel);
     themeBtn.setAttribute('aria-label', getTheme() === 'dark' ? t.toLight : t.toDark);
   }
 
   langBtn.addEventListener('click', () => {
     const next = getLang() === 'en' ? 'es' : 'en';
-    localStorage.setItem('lang', next);
+    store.set('lang', next);
     applyLang(next);
     const url = new URL(location.href);
     url.searchParams.set('lang', next);
@@ -85,21 +95,30 @@
 
   themeBtn.addEventListener('click', () => {
     const next = getTheme() === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('theme', next);
+    store.set('theme', next);
     setTheme(next);
   });
 
   // Follow the system theme live, until the visitor picks one with the button
   const systemLight = matchMedia('(prefers-color-scheme: light)');
-  systemLight.addEventListener('change', (e) => {
-    if (!localStorage.getItem('theme')) setTheme(e.matches ? 'light' : 'dark');
-  });
+  const onSystemTheme = (e) => {
+    if (!store.get('theme')) setTheme(e.matches ? 'light' : 'dark');
+  };
+  // Safari < 14 only supports the older addListener API
+  if (systemLight.addEventListener) systemLight.addEventListener('change', onSystemTheme);
+  else if (systemLight.addListener) systemLight.addListener(onSystemTheme);
 
   applyLang(getLang());
 
   /* ---------- Email (assembled at runtime so scrapers can't read it) ---------- */
   document.querySelectorAll('.js-mail').forEach((a) => {
     a.href = 'mailto:' + a.dataset.u + '@' + a.dataset.d;
+  });
+
+  /* ---------- Certifications: hide expired ones from the "--active" list ---------- */
+  const today = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll('[data-expires]').forEach((el) => {
+    if (el.dataset.expires < today) el.remove();
   });
 
   /* ---------- 404: show the requested path ---------- */
@@ -139,20 +158,38 @@
     let last = 0;
     let running = false;
 
+    let w = 0;
+    let h = 0;
+
     function refreshColors() {
       const s = getComputedStyle(root);
       fade = s.getPropertyValue('--rain-fade').trim();
       glyph = s.getPropertyValue('--rain').trim();
       bg = s.getPropertyValue('--bg').trim();
       ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, w, h);
     }
 
+    // Size the canvas in device pixels so glyphs stay sharp on Retina screens
     function resize() {
-      canvas.width = innerWidth;
-      canvas.height = innerHeight;
-      drops = Array(Math.ceil(canvas.width / size)).fill(0).map(() => Math.random() * -50);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = innerWidth;
+      h = innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drops = Array(Math.ceil(w / size)).fill(0).map(() => Math.random() * -50);
       refreshColors();
+    }
+
+    // Mobile browsers fire resize when the address bar shows/hides while scrolling:
+    // only rebuild when the width changes or the height grows past the canvas.
+    let resizeTimer = 0;
+    function onResize() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (innerWidth !== w || innerHeight > h) resize();
+      }, 150);
     }
 
     function frame(ts) {
@@ -161,13 +198,13 @@
       if (ts - last < interval) return;
       last = ts;
       ctx.fillStyle = fade;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = glyph;
       ctx.font = size + 'px monospace';
       for (let i = 0; i < drops.length; i++) {
         const y = drops[i] * size;
         if (y > 0) ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * size, y);
-        if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        if (y > h && Math.random() > 0.975) drops[i] = 0;
         drops[i]++;
       }
     }
@@ -180,7 +217,7 @@
     function stop() { running = false; }
 
     resize();
-    addEventListener('resize', resize);
+    addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
     start();
 

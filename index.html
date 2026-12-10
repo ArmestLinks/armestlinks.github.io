@@ -9,9 +9,6 @@
   <meta name="description" content="Juan Pablo Armesto — IT Infra Engineer. Cloud, DevOps, finance and blockchain. Google Cloud certified.">
   <meta name="author" content="Juan Pablo Armesto">
   <link rel="canonical" href="https://armestlinks.com.ar/">
-  <link rel="alternate" hreflang="en" href="https://armestlinks.com.ar/?lang=en">
-  <link rel="alternate" hreflang="es" href="https://armestlinks.com.ar/?lang=es">
-  <link rel="alternate" hreflang="x-default" href="https://armestlinks.com.ar/">
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://armestlinks.com.ar/">
@@ -32,10 +29,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="images/site-icon-180.png">
 
   <!-- Apply saved theme/language before paint to avoid a flash -->
-  <script src="js/boot.js?v=20261205c"></script>
+  <script src="js/boot.js?v=20261210a"></script>
 
   <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261205c">
+  <link rel="stylesheet" href="css/style.css?v=20261210a">
 </head>
 <body>
   <canvas class="rain" aria-hidden="true"></canvas>
@@ -43,7 +40,7 @@
   <header class="topbar">
     <span class="host"><span class="prompt-user">juan</span>@armestlinks</span>
     <div class="controls">
-      <button class="ctrl lang-toggle" type="button" aria-label="Cambiar a español">
+      <button class="ctrl lang-toggle" type="button" aria-label="EN / ES — Cambiar a español">
         <span class="opt" data-for="en">EN</span><span class="sep">/</span><span class="opt" data-for="es">ES</span>
       </button>
       <button class="ctrl theme-toggle" type="button" aria-label="Toggle theme">
@@ -100,7 +97,7 @@
 
         <ul class="links">
           <li>
-            <a class="link primary js-mail" href="#contact" data-u="armestlinks" data-d="outlook.com">
+            <a class="link primary js-mail" href="https://www.linkedin.com/in/armestlinks/" data-u="armestlinks" data-d="outlook.com">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
               <span class="label" data-i18n="email">Send me an email</span>
               <span class="file">contact.sh</span>
@@ -133,21 +130,21 @@
       <div class="term-body">
         <p class="cmd"><span class="ps1">$</span> gcloud certs list --active</p>
         <ul class="certs">
-          <li>
+          <li data-expires="2027-08-30">
             <a class="cert" href="https://www.credly.com/badges/2e180dfd-bcaa-4d49-bb3d-86637da575ad" target="_blank" rel="noopener noreferrer">
               <img src="images/badges/pca.png" width="64" height="64" alt="" loading="lazy">
               <span class="cert-name">Professional Cloud Architect</span>
               <span class="cert-meta"><span data-i18n="validUntil">Valid until</span> 08/2027</span>
             </a>
           </li>
-          <li>
+          <li data-expires="2027-02-22">
             <a class="cert" href="https://www.credly.com/badges/b5b12bfc-7d53-4948-8591-33148e6d2501" target="_blank" rel="noopener noreferrer">
               <img src="images/badges/devops.png" width="64" height="64" alt="" loading="lazy">
               <span class="cert-name">Professional Cloud DevOps Engineer</span>
               <span class="cert-meta"><span data-i18n="validUntil">Valid until</span> 02/2027</span>
             </a>
           </li>
-          <li>
+          <li data-expires="2028-01-06">
             <a class="cert" href="https://www.credly.com/badges/65b3813a-e7f6-40bf-949e-af393572af6a" target="_blank" rel="noopener noreferrer">
               <img src="images/badges/ace.png" width="64" height="64" alt="" loading="lazy">
               <span class="cert-name">Associate Cloud Engineer</span>
@@ -207,6 +204,6 @@
     <span>armestlinks.com.ar</span>
   </footer>
 
-  <script src="js/main.js?v=20261205c" defer></script>
+  <script src="js/main.js?v=20261210a" defer></script>
 </body>
 </html>
